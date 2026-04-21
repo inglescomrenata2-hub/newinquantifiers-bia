@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantifiers – Norway's Overtourism</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --card: #1c2330;
+    --border: #2a3240;
+    --accent: #D85A30;
+    --accent2: #4e9af1;
+    --gold: #c9a84c;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --correct: #3fb950;
+    --wrong: #f85149;
+    --correct-bg: #0d2818;
+    --wrong-bg: #2d0f0f;
+    --tag-bg: #1f2b3e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a1020 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(216,90,48,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .flag { font-size: 2.8rem; margin-bottom: .6rem; display: block; }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    margin-bottom: .4rem;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    color: var(--muted);
+    font-style: italic;
+    font-size: .95rem;
+  }
+
+  /* ── READING BOX ── */
+  .reading-box {
+    max-width: 780px;
+    margin: 2.5rem auto;
+    padding: 0 1.5rem;
+  }
+  .reading-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.8rem 2rem;
+  }
+  .reading-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+  .reading-card p { color: #c9d1d9; font-size: .95rem; line-height: 1.75; }
+  .reading-card p + p { margin-top: .85rem; }
+  .highlight { color: var(--gold); font-weight: 600; }
+
+  /* ── GRAMMAR FOCUS ── */
+  .grammar-focus {
+    max-width: 780px;
+    margin: 0 auto 2.5rem;
+    padding: 0 1.5rem;
+  }
+  .grammar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.4rem 2rem;
+  }
+  .grammar-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin-bottom: 1.1rem;
+    font-weight: 700;
+  }
+  .tags-grid { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    border-radius: 4px;
+    padding: .25rem .8rem;
+    font-size: .85rem;
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+  }
+  .tag.neg { border-color: var(--accent); color: var(--accent); }
+  .tag.neutral { border-color: var(--gold); color: var(--gold); }
+  .tag-note { margin-top: .9rem; font-size: .85rem; color: var(--muted); }
+  .tag-note span { color: var(--text); }
+
+  /* ── EXERCISES CONTAINER ── */
+  .exercises {
+    max-width: 780px;
+    margin: 0 auto 4rem;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+
+  /* ── EXERCISE CARD ── */
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .ex-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: .9rem 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .ex-num {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: .9rem;
+    width: 2rem; height: 2rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ex-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .ex-header p {
+    font-size: .83rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: .1rem;
+  }
+  .ex-body { padding: 1.6rem; }
+
+  /* ── EXERCISE 1: MULTIPLE CHOICE ── */
+  .sentence-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .sentence-item { display: flex; align-items: flex-start; gap: .8rem; }
+  .sent-num {
+    color: var(--accent);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: .9rem;
+    min-width: 1.4rem;
+    padding-top: .35rem;
+  }
+  .sent-content { flex: 1; }
+  .sent-text { color: var(--text); font-size: .97rem; line-height: 1.55; margin-bottom: .5rem; }
+  .options { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .opt-btn {
+    background: var(--tag-bg);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: .28rem .85rem;
+    border-radius: 4px;
+    font-size: .88rem;
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .opt-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .opt-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .opt-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .opt-btn.reveal-correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .opt-btn:disabled { cursor: default; }
+  .feedback { font-size: .82rem; margin-top: .4rem; min-height: 1.1rem; font-style: italic; }
+  .feedback.ok { color: var(--correct); }
+  .feedback.no { color: var(--wrong); }
+
+  /* ── EXERCISE 2: GAP FILL ── */
+  .gap-sentence { margin-bottom: 1rem; }
+  .gap-sentence label {
+    display: block;
+    margin-bottom: .35rem;
+    font-size: .9rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .gap-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .gap-text { color: var(--text); font-size: .97rem; line-height: 1.6; }
+  .gap-input {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    font-size: .97rem;
+    padding: .22rem .65rem;
+    border-radius: 4px;
+    width: 120px;
+    transition: border-color .18s;
+    outline: none;
+  }
+  .gap-input:focus { border-color: var(--accent2); }
+  .gap-input.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .gap-input.wrong { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); }
+  .inline-feedback { font-size: .82rem; font-style: italic; }
+  .inline-feedback.ok { color: var(--correct); }
+  .inline-feedback.no { color: var(--wrong); }
+
+  /* ── EXERCISE 3: ERROR CORRECTION ── */
+  .error-item { margin-bottom: 1.2rem; }
+  .error-sentence {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .7rem 1rem;
+    margin-bottom: .5rem;
+    font-size: .97rem;
+    color: #c9d1d9;
+    font-style: italic;
+  }
+  .error-sentence .wrong-word { color: var(--wrong); text-decoration: underline dotted; }
+  .correction-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .correction-label { font-size: .82rem; color: var(--muted); }
+  .correction-input {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    font-size: .97rem;
+    padding: .22rem .65rem;
+    border-radius: 4px;
+    width: 160px;
+    outline: none;
+    transition: border-color .18s;
+  }
+  .correction-input:focus { border-color: var(--accent2); }
+  .correction-input.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .correction-input.wrong { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: .7rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .check-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: .5rem 1.4rem;
+    border-radius: 5px;
+    font-family: 'Source Serif 4', serif;
+    font-size: .92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .18s, transform .1s;
+  }
+  .check-btn:hover { opacity: .88; transform: translateY(-1px); }
+  .check-btn:active { transform: translateY(0); }
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: .5rem 1.1rem;
+    border-radius: 5px;
+    font-family: 'Source Serif 4', serif;
+    font-size: .88rem;
+    cursor: pointer;
+    transition: color .18s, border-color .18s;
+  }
+  .reset-btn:hover { color: var(--text); border-color: var(--muted); }
+  .score-badge {
+    margin-left: auto;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    font-size: .85rem;
+    transition: all .3s;
+  }
+  .score-badge.lit { border-color: var(--gold); color: var(--gold); }
+
+  /* ── REFERENCE BOX ── */
+  .ref-box {
+    max-width: 780px;
+    margin: 0 auto 3rem;
+    padding: 0 1.5rem;
+  }
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  summary {
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--accent2);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '▸'; transition: transform .2s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  .ref-content { padding: 0 1.5rem 1.4rem; }
+  .ref-table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: .5rem; }
+  .ref-table th {
+    text-align: left;
+    color: var(--accent2);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    padding: .4rem .8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .ref-table td {
+    padding: .38rem .8rem;
+    color: #c9d1d9;
+    border-bottom: 1px solid #1f2a38;
+    vertical-align: top;
+  }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .qtag { font-style: italic; color: var(--gold); }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: .82rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="flag">🇳🇴</span>
+  <h1>Too Many Tourists?<br><span>Quantifiers in Context</span></h1>
+  <p>Grammar practice based on Norway's overtourism crisis · B1–B2</p>
+</header>
+
+<!-- READING -->
+<div class="reading-box">
+  <div class="reading-card">
+    <h2>📖 Read first</h2>
+    <p><span class="highlight">2024</span> was a record-breaking year for Norwegian tourism, with nearly <span class="highlight">38.6 million overnight stays</span>. While the weak Norwegian krone makes the country more affordable, the sudden increase in visitors is causing significant overtourism.</p>
+    <p>In cities like Stavanger and Bergen, massive cruise ships obstruct views and damage historic buildings, and residents complain about a <em>"Disneyland atmosphere."</em> Popular hiking spots like Preikestolen face long queues and a rising number of rescues due to unprepared hikers who wear improper footwear like Crocs.</p>
+    <p>Even remote areas like the village of Flåm, with only <span class="highlight">288 residents</span>, are overwhelmed by hundreds of thousands of visitors. Authorities are now discussing visitor limits, tourist taxes, and stricter regulations for cruise ships to preserve Norway's unspoiled nature.</p>
+  </div>
+</div>
+
+<!-- GRAMMAR FOCUS -->
+<div class="grammar-focus">
+  <div class="grammar-card">
+    <h2>⚡ Grammar focus</h2>
+    <div class="tags-grid">
+      <span class="tag neg">too many</span>
+      <span class="tag neg">too much</span>
+      <span class="tag">many</span>
+      <span class="tag">much</span>
+      <span class="tag neutral">a few</span>
+      <span class="tag neutral">a little</span>
+      <span class="tag">enough</span>
+    </div>
+    <p class="tag-note">
+      <span>too many / many / a few / enough</span> → countable nouns (tourists, rules, ships) &nbsp;|&nbsp;
+      <span>too much / much / a little / enough</span> → uncountable nouns (money, damage, attention)
+    </p>
+  </div>
+</div>
+
+<!-- EXERCISES -->
+<div class="exercises">
+
+  <!-- ── EXERCISE 1: Multiple Choice ── -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">1</div>
+      <div>
+        <h3>Choose the correct quantifier</h3>
+        <p>Click on the best option for each sentence.</p>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="sentence-block" id="ex1">
+
+        <div class="sentence-item">
+          <span class="sent-num">1.</span>
+          <div class="sent-content">
+            <p class="sent-text">Flåm has only 288 residents, but it doesn't have _____ infrastructure to handle hundreds of thousands of visitors.</p>
+            <div class="options">
+              <button class="opt-btn" data-correct="false" data-q="1">too many</button>
+              <button class="opt-btn" data-correct="true" data-q="1">enough</button>
+              <button class="opt-btn" data-correct="false" data-q="1">a few</button>
+              <button class="opt-btn" data-correct="false" data-q="1">much</button>
+            </div>
+            <p class="feedback" id="fb1"></p>
+          </div>
+        </div>
+
+        <div class="sentence-item">
+          <span class="sent-num">2.</span>
+          <div class="sent-content">
+            <p class="sent-text">There is _____ damage to historic buildings in Bergen caused by massive cruise ships.</p>
+            <div class="options">
+              <button class="opt-btn" data-correct="false" data-q="2">too many</button>
+              <button class="opt-btn" data-correct="false" data-q="2">a few</button>
+              <button class="opt-btn" data-correct="true" data-q="2">too much</button>
+              <button class="opt-btn" data-correct="false" data-q="2">many</button>
+            </div>
+            <p class="feedback" id="fb2"></p>
+          </div>
+        </div>
+
+        <div class="sentence-item">
+          <span class="sent-num">3.</span>
+          <div class="sent-content">
+            <p class="sent-text">Authorities have introduced _____ new regulations, but critics say they are not strict enough.</p>
+            <div class="options">
+              <button class="opt-btn" data-correct="false" data-q="3">much</button>
+              <button class="opt-btn" data-correct="true" data-q="3">a few</button>
+              <button class="opt-btn" data-correct="false" data-q="3">too much</button>
+              <button class="opt-btn" data-correct="false" data-q="3">enough</button>
+            </div>
+            <p class="feedback" id="fb3"></p>
+          </div>
+        </div>
+
+        <div class="sentence-item">
+          <span class="sent-num">4.</span>
+          <div class="sent-content">
+            <p class="sent-text">There are _____ unprepared hikers at Preikestolen every summer — the rescue teams can't keep up.</p>
+            <div class="options">
+              <button class="opt-btn" data-correct="true" data-q="4">too many</button>
+              <button class="opt-btn" data-correct="false" data-q="4">too much</button>
+              <button class="opt-btn" data-correct="false" data-q="4">a little</button>
+              <button class="opt-btn" data-correct="false" data-q="4">enough</button>
+            </div>
+            <p class="feedback" id="fb4"></p>
+          </div>
+        </div>
+
+        <div class="sentence-item">
+          <span class="sent-num">5.</span>
+          <div class="sent-content">
+            <p class="sent-text">The weak Norwegian krone helped _____ — it made the country more affordable for foreign tourists.</p>
+            <div class="options">
+              <button class="opt-btn" data-correct="false" data-q="5">too many</button>
+              <button class="opt-btn" data-correct="false" data-q="5">enough</button>
+              <button class="opt-btn" data-correct="true" data-q="5">a little</button>
+              <button class="opt-btn" data-correct="false" data-q="5">many</button>
+            </div>
+            <p class="feedback" id="fb5"></p>
+          </div>
+        </div>
+
+      </div>
+      <div class="btn-row">
+        <button class="reset-btn" onclick="resetEx1()">↺ Reset</button>
+        <span class="score-badge" id="score1">0 / 5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EXERCISE 2: Gap Fill ── -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">2</div>
+      <div>
+        <h3>Complete the gaps</h3>
+        <p>Type the correct quantifier. Use each word in the box at least once.</p>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div class="grammar-card" style="margin-bottom:1.4rem; padding:.9rem 1.2rem;">
+        <div class="tags-grid">
+          <span class="tag">many</span><span class="tag">much</span>
+          <span class="tag neutral">a few</span><span class="tag neutral">a little</span>
+          <span class="tag neg">too many</span><span class="tag neg">too much</span>
+          <span class="tag">enough</span>
+        </div>
+      </div>
+
+      <div id="ex2">
+
+        <div class="gap-sentence">
+          <div class="gap-row">
+            <span class="gap-text">1. Norway recorded</span>
+            <input class="gap-input" id="g1" placeholder="…" autocomplete="off">
+            <span class="gap-text">record-breaking overnight stays in 2024 — nearly 38.6 million.</span>
+          </div>
+          <div><span class="inline-feedback" id="gf1"></span></div>
+        </div>
+
+        <div class="gap-sentence">
+          <div class="gap-row">
+            <span class="gap-text">2. Local residents say there is</span>
+            <input class="gap-input" id="g2" placeholder="…" autocomplete="off">
+            <span class="gap-text">noise and pollution from cruise ships — it's ruining their quality of life.</span>
+          </div>
+          <div><span class="inline-feedback" id="gf2"></span></div>
+        </div>
+
+        <div class="gap-sentence">
+          <div class="gap-row">
+            <span class="gap-text">3. Hikers at Preikestolen don't have</span>
+            <input class="gap-input" id="g3" placeholder="…" autocomplete="off">
+            <span class="gap-text">experience to tackle the trail safely — some come wearing Crocs!</span>
+          </div>
+          <div><span class="inline-feedback" id="gf3"></span></div>
+        </div>
+
+        <div class="gap-sentence">
+          <div class="gap-row">
+            <span class="gap-text">4.</span>
+            <input class="gap-input" id="g4" placeholder="…" autocomplete="off">
+            <span class="gap-text">cities in Norway, such as Stavanger and Bergen, have already started discussing tourist taxes.</span>
+          </div>
+          <div><span class="inline-feedback" id="gf4"></span></div>
+        </div>
+
+        <div class="gap-sentence">
+          <div class="gap-row">
+            <span class="gap-text">5. There isn't</span>
+            <input class="gap-input" id="g5" placeholder="…" autocomplete="off">
+            <span class="gap-text">public attention on the problem of overtourism in remote villages like Flåm.</span>
+          </div>
+          <div><span class="inline-feedback" id="gf5"></span></div>
+        </div>
+
+        <div class="gap-sentence">
+          <div class="gap-row">
+            <span class="gap-text">6. Authorities have only</span>
+            <input class="gap-input" id="g6" placeholder="…" autocomplete="off">
+            <span class="gap-text">time before the next tourist season begins.</span>
+          </div>
+          <div><span class="inline-feedback" id="gf6"></span></div>
+        </div>
+
+      </div>
+
+      <div class="btn-row">
+        <button class="check-btn" onclick="checkEx2()">Check answers</button>
+        <button class="reset-btn" onclick="resetEx2()">↺ Reset</button>
+        <span class="score-badge" id="score2">0 / 6</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EXERCISE 3: Error Correction ── -->
+  <div class="ex-card">
+    <div class="ex-header">
+      <div class="ex-num">3</div>
+      <div>
+        <h3>Spot and correct the error</h3>
+        <p>Each sentence has ONE wrong quantifier. Find it and write the correct word.</p>
+      </div>
+    </div>
+    <div class="ex-body">
+      <div id="ex3">
+
+        <div class="error-item">
+          <div class="error-sentence">1. The village of Flåm has <span class="wrong-word">too much</span> visitors for its size — it simply can't cope.</div>
+          <div class="correction-row">
+            <span class="correction-label">Correct quantifier:</span>
+            <input class="correction-input" id="c1" placeholder="…" autocomplete="off">
+            <span class="inline-feedback" id="cf1"></span>
+          </div>
+        </div>
+
+        <div class="error-item">
+          <div class="error-sentence">2. Norway doesn't have <span class="wrong-word">enough regulations</span> — wait, scratch that. Norway doesn't invest <span class="wrong-word">many</span> money in protecting remote areas from overtourism.</div>
+          <div class="correction-row">
+            <span class="correction-label">Correct quantifier:</span>
+            <input class="correction-input" id="c2" placeholder="…" autocomplete="off">
+            <span class="inline-feedback" id="cf2"></span>
+          </div>
+        </div>
+
+        <div class="error-item">
+          <div class="error-sentence">3. There are <span class="wrong-word">a little</span> cruise ships entering Bergen harbour every day — residents find it unbearable.</div>
+          <div class="correction-row">
+            <span class="correction-label">Correct quantifier:</span>
+            <input class="correction-input" id="c3" placeholder="…" autocomplete="off">
+            <span class="inline-feedback" id="cf3"></span>
+          </div>
+        </div>
+
+        <div class="error-item">
+          <div class="error-sentence">4. Rescue teams at Preikestolen don't have <span class="wrong-word">many</span> equipment to deal with so many emergency calls.</div>
+          <div class="correction-row">
+            <span class="correction-label">Correct quantifier:</span>
+            <input class="correction-input" id="c4" placeholder="…" autocomplete="off">
+            <span class="inline-feedback" id="cf4"></span>
+          </div>
+        </div>
+
+        <div class="error-item">
+          <div class="error-sentence">5. <span class="wrong-word">Too much</span> local communities are unhappy about the Disneyland atmosphere in their cities.</div>
+          <div class="correction-row">
+            <span class="correction-label">Correct quantifier:</span>
+            <input class="correction-input" id="c5" placeholder="…" autocomplete="off">
+            <span class="inline-feedback" id="cf5"></span>
+          </div>
+        </div>
+
+      </div>
+      <div class="btn-row">
+        <button class="check-btn" onclick="checkEx3()">Check answers</button>
+        <button class="reset-btn" onclick="resetEx3()">↺ Reset</button>
+        <span class="score-badge" id="score3">0 / 5</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /exercises -->
+
+<!-- REFERENCE TABLE -->
+<div class="ref-box">
+  <details>
+    <summary>Grammar Reference — Quantifiers</summary>
+    <div class="ref-content">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Quantifier</th><th>Use with</th><th>Meaning / feeling</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="qtag">too many</span></td><td>countable ✦</td><td>excessive amount (negative)</td><td><em>too many tourists</em></td></tr>
+          <tr><td><span class="qtag">too much</span></td><td>uncountable ✦</td><td>excessive amount (negative)</td><td><em>too much noise</em></td></tr>
+          <tr><td><span class="qtag">many</span></td><td>countable ✦</td><td>large number (neutral/questions/negatives)</td><td><em>many visitors</em></td></tr>
+          <tr><td><span class="qtag">much</span></td><td>uncountable ✦</td><td>large amount (neutral/questions/negatives)</td><td><em>not much time</em></td></tr>
+          <tr><td><span class="qtag">a few</span></td><td>countable ✦</td><td>small number (positive nuance: some)</td><td><em>a few new rules</em></td></tr>
+          <tr><td><span class="qtag">a little</span></td><td>uncountable ✦</td><td>small amount (positive nuance: some)</td><td><em>a little time</em></td></tr>
+          <tr><td><span class="qtag">enough</span></td><td>both</td><td>sufficient quantity</td><td><em>enough infrastructure / enough rules</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<footer>🇳🇴 Norway Overtourism · Quantifiers Practice · B1–B2</footer>
+
+<script>
+// ── EXERCISE 1 ──
+let ex1Score = 0;
+let ex1Answered = [false,false,false,false,false];
+
+document.querySelectorAll('.opt-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const q = parseInt(this.dataset.q);
+    if (ex1Answered[q-1]) return;
+    ex1Answered[q-1] = true;
+
+    const allOpts = document.querySelectorAll(`.opt-btn[data-q="${q}"]`);
+    allOpts.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('fb' + q);
+    if (this.dataset.correct === 'true') {
+      this.classList.add('correct');
+      fb.textContent = '✓ Correct!';
+      fb.className = 'feedback ok';
+      ex1Score++;
+    } else {
+      this.classList.add('wrong');
+      fb.textContent = '✗ Not quite. The correct answer is highlighted.';
+      fb.className = 'feedback no';
+      allOpts.forEach(b => { if (b.dataset.correct === 'true') b.classList.add('reveal-correct'); });
+    }
+    updateScore1();
+  });
+});
+
+function updateScore1() {
+  const total = ex1Answered.filter(Boolean).length;
+  const s = document.getElementById('score1');
+  s.textContent = ex1Score + ' / 5';
+  if (total === 5) s.classList.add('lit');
+}
+
+function resetEx1() {
+  ex1Score = 0; ex1Answered = [false,false,false,false,false];
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.className = 'opt-btn'; b.disabled = false;
+  });
+  for (let i = 1; i <= 5; i++) {
+    const fb = document.getElementById('fb' + i);
+    fb.textContent = ''; fb.className = 'feedback';
+  }
+  const s = document.getElementById('score1');
+  s.textContent = '0 / 5'; s.classList.remove('lit');
+}
+
+// ── EXERCISE 2 ──
+const answers2 = {
+  g1: ['many'],
+  g2: ['too much'],
+  g3: ['enough'],
+  g4: ['a few'],
+  g5: ['much'],
+  g6: ['a little']
+};
+
+function checkEx2() {
+  let score = 0;
+  for (const [id, correctList] of Object.entries(answers2)) {
+    const input = document.getElementById(id);
+    const val = input.value.trim().toLowerCase();
+    const fb = document.getElementById('gf' + id.slice(1));
+    if (correctList.includes(val)) {
+      input.className = 'gap-input correct';
+      fb.textContent = '✓'; fb.className = 'inline-feedback ok';
+      score++;
+    } else {
+      input.className = 'gap-input wrong';
+      fb.textContent = '✗ → ' + correctList[0];
+      fb.className = 'inline-feedback no';
+    }
+  }
+  const s = document.getElementById('score2');
+  s.textContent = score + ' / 6';
+  if (score === 6) s.classList.add('lit'); else s.classList.remove('lit');
+}
+
+function resetEx2() {
+  for (const id of Object.keys(answers2)) {
+    const input = document.getElementById(id);
+    input.value = ''; input.className = 'gap-input';
+    const fb = document.getElementById('gf' + id.slice(1));
+    fb.textContent = ''; fb.className = 'inline-feedback';
+  }
+  const s = document.getElementById('score2');
+  s.textContent = '0 / 6'; s.classList.remove('lit');
+}
+
+// ── EXERCISE 3 ──
+const answers3 = {
+  c1: ['too many'],
+  c2: ['much'],
+  c3: ['a few'],       // "many" also acceptable
+  c4: ['enough'],
+  c5: ['too many']
+};
+const alt3 = { c3: ['many'] };
+
+function checkEx3() {
+  let score = 0;
+  for (const [id, correctList] of Object.entries(answers3)) {
+    const input = document.getElementById(id);
+    const val = input.value.trim().toLowerCase();
+    const fb = document.getElementById('cf' + id.slice(1));
+    const alts = alt3[id] || [];
+    if ([...correctList, ...alts].includes(val)) {
+      input.className = 'correction-input correct';
+      fb.textContent = '✓'; fb.className = 'inline-feedback ok';
+      score++;
+    } else {
+      input.className = 'correction-input wrong';
+      fb.textContent = '✗ → ' + correctList[0];
+      fb.className = 'inline-feedback no';
+    }
+  }
+  const s = document.getElementById('score3');
+  s.textContent = score + ' / 5';
+  if (score === 5) s.classList.add('lit'); else s.classList.remove('lit');
+}
+
+function resetEx3() {
+  for (const id of Object.keys(answers3)) {
+    const input = document.getElementById(id);
+    input.value = ''; input.className = 'correction-input';
+    const fb = document.getElementById('cf' + id.slice(1));
+    fb.textContent = ''; fb.className = 'inline-feedback';
+  }
+  const s = document.getElementById('score3');
+  s.textContent = '0 / 5'; s.classList.remove('lit');
+}
+</script>
+</body>
+</html>
